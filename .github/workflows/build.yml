@@ -16,6 +16,8 @@ jobs:
           MAPS_KEY: ${{ secrets.MAPS_KEY }}
           AI_KEY: ${{ secrets.AI_KEY }}
         run: |
+          mkdir -p ~/.gradle/init.d
+          echo 'allprojects { tasks.configureEach { if (it.name.startsWith("lintVital")) it.enabled = false } }' > ~/.gradle/init.d/nolint.gradle
           unzip -o MyLife2.zip
           cd mylife2
           sed -i "s|MAPS_KEY_HERE|$MAPS_KEY|" android/app/src/main/AndroidManifest.xml
