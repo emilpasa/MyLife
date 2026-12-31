@@ -12,18 +12,19 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: |
-          ls -R
-          if ls *.zip; then unzip -o '*.zip'; fi
-          P=$(find . -name pubspec.yaml | head -1)
-          if [ -z "$P" ]; then echo "::error::MyLife.zip repozitoriyada yoxdur"; exit 1; fi
-          cd "$(dirname "$P")"
+      - env:
+          MAPS_KEY: ${{ secrets.MAPS_KEY }}
+          AI_KEY: ${{ secrets.AI_KEY }}
+        run: |
+          unzip -o MyLife2.zip
+          cd mylife2
+          sed -i "s|MAPS_KEY_HERE|$MAPS_KEY|" android/app/src/main/AndroidManifest.xml
           flutter create . --platforms=android --org az.mylife --project-name mylife
           rm -rf test
           flutter pub get
           dart run flutter_launcher_icons
-          flutter build apk --release
+          flutter build apk --release --dart-define=MAPS_KEY="$MAPS_KEY" --dart-define=AI_KEY="$AI_KEY"
       - uses: actions/upload-artifact@v6
         with:
           name: MyLife-apk
-          path: '**/app-release.apk'
+          path: mylife2/build/app/outputs/flutter-apk/app-release.apk
